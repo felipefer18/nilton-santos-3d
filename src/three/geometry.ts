@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import {
   NB, SUB, U0, DU, profile, ringPt, shadeAt, hash32, FACADE_D, WALL_TOP,
-  ROOF_RIM_D, ROOF_RIM_Y, ROOF_OUT_D, ROOF_OUT_Y, type Tag, type Seg,
+  ROOF_RIM_D, ROOF_RIM_Y, ROOF_OUT_D, ROOF_OUT_Y, isOpenEnd, type Tag, type Seg,
 } from '../lib/stadium'
 
 const COL = {
@@ -96,6 +96,7 @@ export function buildFacade(): THREE.BufferGeometry {
     uv.push(acc / 14, 0, acc / 14, 1)
   }
   for (let i = 0; i < N; i++) {
+    if (isOpenEnd(((i + 0.5) / N) * Math.PI * 2)) continue
     const a = i * 2
     idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3)
   }

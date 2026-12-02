@@ -83,6 +83,9 @@ export function makeInfieldTexture(quality: 'high' | 'low') {
   ctx.strokeStyle = '#fff'; ctx.lineWidth = Math.max(1.2, 0.12 * s); ctx.stroke()
   mow(ctx, s, cx, cy)
   pitchLines(ctx, s, cx, cy)
+  // piso escuro de proteção na beira do lado Oeste (como nas fotos)
+  ctx.fillStyle = '#26282c'
+  ctx.fillRect(cx - 62 * s, cy + 40 * s, 124 * s, 23 * s)
   const t = tex(c)
   t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping
   t.anisotropy = 16
@@ -91,7 +94,6 @@ export function makeInfieldTexture(quality: 'high' | 'low') {
   img.onload = () => {
     const h = 11 * s, w = (h * img.width) / img.height
     ctx.save(); ctx.translate(cx, cy - 53.2 * s); ctx.rotate(Math.PI); ctx.globalAlpha = 0.92; ctx.drawImage(img, -w / 2, -h / 2, w, h); ctx.restore()
-    ctx.save(); ctx.translate(cx, cy + 53.2 * s); ctx.globalAlpha = 0.92; ctx.drawImage(img, -w / 2, -h / 2, w, h); ctx.restore()
     t.needsUpdate = true
   }
   img.src = '/escudo.png'
@@ -151,4 +153,52 @@ export function makeLedTexture() {
   const t = tex(c)
   t.wrapS = THREE.RepeatWrapping
   return t
+}
+
+export function makeSignTexture(text: string, widthM: number, crest = false) {
+  const W = Math.round(widthM * 80), H = 100
+  const c = cv(W, H)
+  const ctx = c.getContext('2d')!
+  const t = tex(c)
+  t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping
+  const draw = (img?: HTMLImageElement) => {
+    ctx.clearRect(0, 0, W, H)
+    ctx.fillStyle = '#fff'
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    let size = 54
+    do { ctx.font = `700 ${size}px "Barlow Condensed", Impact, sans-serif`; size -= 2 } while (ctx.measureText(text).width > W * (img ? 0.72 : 0.92) && size > 18)
+    ctx.fillText(text, W / 2 + (img ? 34 : 0), H / 2)
+    if (img) {
+      const h = 84, w = (h * img.width) / img.height
+      ctx.drawImage(img, Math.max(6, W / 2 - ctx.measureText(text).width / 2 - w + 20), (H - h) / 2, w, h)
+    }
+    t.needsUpdate = true
+  }
+  draw()
+  if (crest) { const img = new Image(); img.onload = () => draw(img); img.src = '/escudo.png' }
+  return t
+}
+
+export function makeScreenTexture() {
+  const canvas = cv(640, 332)
+  const texture = tex(canvas)
+  texture.wrapS = texture.wrapT = THREE.ClampToEdgeWrapping
+  return { canvas, texture }
+}
+
+export function drawScreen(canvas: HTMLCanvasElement, away: string, info: string) {
+  const ctx = canvas.getContext('2d')!
+  ctx.fillStyle = '#07080b'; ctx.fillRect(0, 0, 640, 332)
+  ctx.fillStyle = '#f2c14e'; ctx.fillRect(0, 0, 640, 10)
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
+  ctx.fillStyle = '#fff'
+  ctx.font = '800 92px "Barlow Condensed", Impact, sans-serif'
+  ctx.fillText('BOTAFOGO', 320, 92)
+  ctx.fillStyle = '#f2c14e'; ctx.font = '700 40px "Barlow Condensed", Impact, sans-serif'
+  ctx.fillText('x', 320, 158)
+  ctx.fillStyle = '#fff'; ctx.font = '700 68px "Barlow Condensed", Impact, sans-serif'
+  ctx.fillText(away.toUpperCase(), 320, 218)
+  ctx.fillStyle = '#a3a3ad'; ctx.font = '600 30px "Barlow Condensed", Impact, sans-serif'
+  ctx.fillText(info.toUpperCase(), 320, 290)
 }

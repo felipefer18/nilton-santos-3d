@@ -21,3 +21,10 @@ npm run build    # produção (dist/)
 ## Trocar a geometria por dados reais
 Se o clube/Ingresse fornecer o mapa de assentos real, basta substituir `getSeats()` por um loader
 que preencha `SeatSet` (posição, giro, fila, cadeira). O resto (3D, UI, carrinho) não muda.
+
+## Versões
+- `v1-demo` (tag, branch `main`): primeira versão aprovada, a mesma do vídeo.
+- branch `realismo-etapa-1`: quatro arcos e pilares, rampas e anexos, pontas Norte/Sul abertas com
+  pórticos e telão, mosaico BFR/escudos, túnel, bancos de reservas e guarda-corpo.
+
+Voltar para a primeira versão: `git switch main`. Voltar para a nova: `git switch realismo-etapa-1`.

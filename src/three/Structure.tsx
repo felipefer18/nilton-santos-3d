@@ -3,7 +3,7 @@ import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { useStore } from '../lib/store'
 import {
-  NB, SECTORS, B0, ringPt, ROOF_OUT_D, ROOF_RIM_D, ROOF_RIM_Y, FACADE_D, type SectorDef,
+  NB, SECTORS, ringPt, ROOF_OUT_D, ROOF_RIM_D, ROOF_RIM_Y, type SectorDef,
 } from '../lib/stadium'
 import { buildFacade, buildRoof, buildTerrace, makeRods, roofY } from './geometry'
 import { makeFacadeTexture, makeRoofTexture } from './textures'
@@ -168,56 +168,3 @@ export function Roof() {
     </group>
   )
 }
-
-// ---------- arcos ----------
-export function Arches() {
-  const group = useMemo(() => {
-    const g = new THREE.Group()
-    const steel = new THREE.MeshStandardMaterial({ color: '#f4f5f7', roughness: 0.42, metalness: 0.2 })
-    const rodMat = new THREE.MeshStandardMaterial({ color: '#eceef0', roughness: 0.5, metalness: 0.2 })
-    const cableMat = new THREE.MeshBasicMaterial({ color: '#d9dde2' })
-    const dC = 44
-    const v = (phi: number, d: number, y: number) => { const [x, z] = ringPt(phi, d); return new THREE.Vector3(x, y, z) }
-    for (const phiC of [Math.PI / 2, -Math.PI / 2]) {
-      const span = 1.02
-      const N = 34
-      const top: THREE.Vector3[] = [], bl: THREE.Vector3[] = [], br: THREE.Vector3[] = []
-      const baseY = roofY((dC - ROOF_RIM_D) / (ROOF_OUT_D - ROOF_RIM_D)) + 0.3
-      const H = 24
-      for (let i = 0; i <= N; i++) {
-        const t = (i / N) * 2 - 1
-        const phi = phiC + t * span
-        const y = baseY + H * (1 - t * t)
-        top.push(v(phi, dC, y + 2.4)); bl.push(v(phi, dC - 2, y - 1.1)); br.push(v(phi, dC + 2, y - 1.1))
-      }
-      for (const chord of [top, bl, br]) {
-        g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(chord), 120, 0.6, 6, false), steel))
-      }
-      const rods: [THREE.Vector3, THREE.Vector3][] = []
-      for (let i = 0; i <= N; i++) {
-        rods.push([top[i], bl[i]], [top[i], br[i]], [bl[i], br[i]])
-        if (i < N) rods.push([top[i], bl[i + 1]], [top[i], br[i + 1]], [bl[i], top[i + 1]], [br[i], top[i + 1]])
-      }
-      g.add(makeRods(rods, 0.2, rodMat))
-      // cabos até a cobertura
-      const cables: [THREE.Vector3, THREE.Vector3][] = []
-      for (let i = 2; i < N - 1; i += 2) {
-        const t = (i / N) * 2 - 1
-        const phi = phiC + t * span
-        cables.push([bl[i], v(phi, 22, roofY(0.19) + 0.2)], [br[i], v(phi, 56, roofY(1) + 0.2)])
-      }
-      g.add(makeRods(cables, 0.07, cableMat, 4))
-      // pilonas
-      for (const sg of [-1, 1]) for (const dd of [dC - 2.2, dC + 2.2]) {
-        const [x, z] = ringPt(phiC + sg * span, dd)
-        const pylon = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 2.0, 39, 14), steel)
-        pylon.position.set(x, 19.5, z)
-        g.add(pylon)
-      }
-    }
-    return g
-  }, [])
-  return <primitive object={group} />
-}
-
-export { FACADE_D, B0 }

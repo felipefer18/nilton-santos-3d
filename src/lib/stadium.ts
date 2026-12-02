@@ -123,11 +123,20 @@ export function profile(phi: number): Seg[] {
   }
   const dEnd = du + nU * DEPTH
   const yEnd = yu + nU * ru
-  out.push({ tag: 'back', kind: 'wall', d0: dEnd, y0: yEnd, d1: dEnd, y1: WALL_TOP })
+  // a parede nunca pode furar a cobertura naquela distância
+  const t = Math.min(1, Math.max(0, (dEnd - ROOF_RIM_D) / (ROOF_OUT_D - ROOF_RIM_D)))
+  const underRoof = Math.min(WALL_TOP, ROOF_RIM_Y + (ROOF_OUT_Y - ROOF_RIM_Y) * t + 1.3 * Math.sin(Math.PI * t) - 0.7)
+  const top = lerp(yEnd + 1.1, underRoof, smooth(0.08, 0.32, g)) // nas pontas só um parapeito
+  out.push({ tag: 'back', kind: 'wall', d0: dEnd, y0: yEnd, d1: dEnd, y1: top })
   return out
 }
 
 export const shadeAt = (d: number) => lerp(1, 0.58, smooth(ROOF_RIM_D - 1.5, ROOF_RIM_D + 1, d))
+
+// ângulo em que a ponta (Norte/Sul) é aberta atrás, com pórticos de concreto
+export const isOpenEnd = (phi: number) => gapFactor(phi) < 0.2
+export const END_BACK_D = D_LEND + N_UP_MIN * DEPTH // fundo da arquibancada nas pontas
+export const END_BACK_Y = Y_LEND + N_UP_MIN * 0.46
 
 // ---------- setores ----------
 export type SectorId =
@@ -199,13 +208,6 @@ export const SECTOR_BY_ID = Object.fromEntries(SECTORS.map((s) => [s.id, s])) as
 export const SECTOR_INDEX = Object.fromEntries(SECTORS.map((s, i) => [s.id, i])) as Record<SectorId, number>
 
 // ---------- mosaico (preto/branco) ----------
-const FONT: Record<string, string[]> = {
-  B: ['11110', '10001', '10001', '11110', '10001', '10001', '11110'],
-  F: ['11111', '10000', '10000', '11110', '10000', '10000', '10000'],
-  R: ['11110', '10001', '10001', '11110', '10100', '10010', '10001'],
-  '*': ['....1....', '....1....', '...111...', '111111111', '.1111111.', '..11111..', '..11.11..', '.11...11.', '.1.....1.'],
-}
-const PIECES = ['*', 'B', 'F', 'R', '*']
 export function hash32(n: number) {
   n = (n ^ 61) ^ (n >>> 16)
   n = n + (n << 3)
@@ -215,27 +217,58 @@ export function hash32(n: number) {
   return (n >>> 0) / 4294967296
 }
 
+// Mosaico do Leste Superior como nas fotos: painéis brancos alternados com blocos pretos
+// [escudo] B F R [escudo]. u = 0..1 da esquerda p/ direita; v = 0 no topo, 1 embaixo.
+function mosaicGlyph(slot: number, u: number, v: number): boolean {
+  if (slot === 0 || slot === 4) return inCrest(u, v)
+  const W = 0.62, H = 0.74 // caixa da letra dentro do bloco
+  const x = (u - (1 - W) / 2) / W, y = (v - (1 - H) / 2) / H
+  if (x < 0 || x > 1 || y < 0 || y > 1) return false
+  const strokes: Record<number, number[][]> = {
+    1: [[0, 0, 0, 1], [0, 0, 0.8, 0], [0.8, 0, 1, 0.22], [1, 0.22, 0.75, 0.48], [0, 0.48, 0.8, 0.48], [0.8, 0.48, 1, 0.74], [1, 0.74, 0.8, 1], [0, 1, 0.8, 1]], // B
+    2: [[0, 0, 0, 1], [0, 0, 1, 0], [0, 0.48, 0.75, 0.48]], // F
+    3: [[0, 0, 0, 1], [0, 0, 0.8, 0], [0.8, 0, 1, 0.25], [1, 0.25, 0.8, 0.52], [0, 0.52, 0.8, 0.52], [0.45, 0.52, 1, 1]], // R
+  }
+  // distância em "metros relativos": o bloco é mais alto que largo
+  const ax = 0.62 * 15, ay = 0.74 * 20
+  return strokes[slot].some(([x1, y1, x2, y2]) => segDist(x * ax, y * ay, x1 * ax, y1 * ay, x2 * ax, y2 * ay) < 1.25)
+}
+function segDist(px: number, py: number, x1: number, y1: number, x2: number, y2: number) {
+  const dx = x2 - x1, dy = y2 - y1
+  const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / (dx * dx + dy * dy || 1)))
+  return Math.hypot(px - x1 - t * dx, py - y1 - t * dy)
+}
+function inPoly(x: number, y: number, poly: number[][]) {
+  let inside = false
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i], [xj, yj] = poly[j]
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside
+  }
+  return inside
+}
+const SHIELD = [[0.08, 0.14], [0.5, 0.05], [0.92, 0.14], [0.88, 0.58], [0.5, 0.97], [0.12, 0.58]]
+const SHIELD_IN = [[0.19, 0.22], [0.5, 0.15], [0.81, 0.22], [0.78, 0.55], [0.5, 0.85], [0.22, 0.55]]
+const STAR = Array.from({ length: 10 }, (_, i) => {
+  const a = -Math.PI / 2 + (i * Math.PI) / 5
+  const r = i % 2 ? 0.12 : 0.28
+  return [0.5 + Math.cos(a) * r, 0.45 + Math.sin(a) * r * 0.75]
+})
+function inCrest(u: number, v: number) {
+  return (inPoly(u, v, SHIELD) && !inPoly(u, v, SHIELD_IN)) || inPoly(u, v, STAR)
+}
+
 // 0 = branco, 1 = preto, 2 = premium
 function baseColor(id: SectorId, tier: string, k: number, rowFrac: number, blk: number, nBlk: number, seatFrac: number, h: number): number {
   switch (id) {
     case 'camarote': case 'tribuna':
       return 2
     case 'leste-sup': {
-      const inBand = k >= 2 && k <= 21
-      if (inBand && blk >= 1 && blk <= 10) {
-        const piece = Math.floor((blk - 1) / 2)
-        const cf = (((blk - 1) % 2) + seatFrac) / 2
-        const rf = (k - 2) / 20
-        const glyph = FONT[PIECES[piece]]
-        const mx = 0.14, my = 0.1
-        if (cf > mx && cf < 1 - mx && rf > my && rf < 1 - my) {
-          const gx = Math.min(glyph[0].length - 1, Math.floor(((cf - mx) / (1 - 2 * mx)) * glyph[0].length))
-          const gy = Math.min(glyph.length - 1, Math.floor(((rf - my) / (1 - 2 * my)) * glyph.length))
-          return glyph[gy][gx] === '1' ? 0 : 1
-        }
-        return 1
+      // blocos ímpares (1,3,5,7,9) são pretos com desenho; os pares são painéis brancos
+      if (k >= 2 && k <= 24 && blk % 2 === 1 && blk <= 9) {
+        const v = 1 - (k - 2) / 22
+        return mosaicGlyph((blk - 1) / 2, seatFrac, v) ? 0 : 1
       }
-      return h < 0.07 ? 1 : 0
+      return h < 0.05 ? 1 : 0
     }
     case 'leste-inf':
       return h < 0.06 ? 1 : 0

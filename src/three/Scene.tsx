@@ -7,7 +7,9 @@ import * as THREE from 'three'
 import { useStore } from '../lib/store'
 import { SECTORS, getSeats } from '../lib/stadium'
 import { MATCH_BY_ID, isSectorOpen } from '../lib/commerce'
-import { Terraces, Roof, Arches } from './Structure'
+import { Terraces, Roof } from './Structure'
+import { Arches } from './Arches'
+import { Details } from './Details'
 import { Seats } from './Seats'
 import { Field, Surroundings, Atmosphere } from './World'
 import { CameraRig } from './CameraRig'
@@ -72,6 +74,7 @@ export default function Scene({ onReady }: { onReady: () => void }) {
       <Seats />
       <Roof />
       <Arches />
+      <Details />
       <Labels />
       <CameraRig />
       {high && (
