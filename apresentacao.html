@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Nilton Santos 3D — Apresentação</title>
+<link rel="icon" href="/escudo.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+:root{--bg:#08080a;--panel:rgba(16,16,20,.72);--line:rgba(255,255,255,.1);--txt:#f4f4f5;--mut:#a3a3ad;--gold:#f2c14e;--green:#25d48a;--hd:'Barlow Condensed',Impact,sans-serif;--tx:'Inter',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--bg);color:var(--txt);font-family:var(--tx);overflow:hidden;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+#bg{position:fixed;inset:0;background:radial-gradient(900px 520px at 78% 38%,rgba(242,193,78,.13),transparent 70%),radial-gradient(700px 500px at 5% 100%,rgba(90,110,170,.14),transparent 70%);pointer-events:none}
+.bar{position:fixed;top:0;left:0;right:0;height:64px;display:flex;align-items:center;gap:14px;padding:0 28px;z-index:5}
+.bar img{width:28px;height:32px;filter:invert(1)}
+.bar b{font:700 19px var(--hd);letter-spacing:.14em}
+.bar small{color:var(--mut);font-size:12px;letter-spacing:.06em;margin-left:2px}
+.bar .sp{flex:1}
+.bar .count{font:600 15px var(--hd);letter-spacing:.2em;color:var(--mut)}
+.ibtn{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--panel);display:grid;place-items:center;font-size:16px}
+.ibtn:hover{border-color:rgba(255,255,255,.35)}
+
+.main{position:fixed;inset:64px 0 92px 0;display:grid;grid-template-columns:minmax(300px,.8fr) 1.7fr;gap:36px;padding:8px 32px 0}
+.copy{display:flex;flex-direction:column;justify-content:center;gap:18px;min-width:0}
+.kicker{font:600 15px var(--hd);letter-spacing:.34em;text-transform:uppercase;color:var(--gold)}
+h1{font:800 clamp(42px,5.3vw,88px)/.92 var(--hd);text-transform:uppercase;letter-spacing:.01em}
+h1 em{font-style:normal;color:var(--gold)}
+.lead{font-size:clamp(15px,1.25vw,19px);line-height:1.5;color:#d4d4da;max-width:34em}
+.pts{list-style:none;padding:0;display:flex;flex-direction:column;gap:11px}
+.pts li{display:grid;grid-template-columns:20px 1fr;gap:10px;font-size:clamp(13.5px,1.05vw,16px);line-height:1.45;color:#dcdce2}
+.pts li::before{content:'';width:8px;height:8px;margin-top:7px;border-radius:2px;background:var(--gold)}
+.chips{display:flex;gap:10px;flex-wrap:wrap}
+.chips span{padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:var(--panel);font-size:13px;font-weight:600}
+.copy>*{opacity:0;transform:translateY(14px);animation:in .7s cubic-bezier(.2,.7,.2,1) forwards}
+.copy>*:nth-child(1){animation-delay:.02s}.copy>*:nth-child(2){animation-delay:.12s}.copy>*:nth-child(3){animation-delay:.24s}.copy>*:nth-child(4){animation-delay:.38s}.copy>*:nth-child(5){animation-delay:.5s}
+.pts li{opacity:0;transform:translateX(-10px);animation:inx .6s ease forwards}
+.pts li:nth-child(1){animation-delay:.5s}.pts li:nth-child(2){animation-delay:1.1s}.pts li:nth-child(3){animation-delay:1.7s}.pts li:nth-child(4){animation-delay:2.3s}
+@keyframes in{to{opacity:1;transform:none}}
+@keyframes inx{to{opacity:1;transform:none}}
+
+.stage{position:relative;display:grid;place-items:center;min-width:0;min-height:0}
+.frame{position:relative;width:min(100%,calc((100vh - 180px) * 1.62));aspect-ratio:16/10;border-radius:20px;overflow:hidden;border:1px solid var(--line);box-shadow:0 40px 120px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.03),0 0 90px rgba(242,193,78,.08);background:#000;transition:opacity .4s,filter .6s}
+.stage[data-mode=phone] .frame{width:auto;height:calc(100vh - 182px);aspect-ratio:9/19;border-radius:44px;border:9px solid #1b1b20;box-shadow:0 40px 120px rgba(0,0,0,.6),0 0 0 2px #35353d}
+.stage[data-mode=phone] .frame::before{content:'';position:absolute;top:8px;left:50%;width:84px;height:22px;margin-left:-42px;background:#050507;border-radius:99px;z-index:4}
+.frame iframe{transition:filter .6s}.frame.dim iframe{filter:grayscale(1) brightness(.6) blur(1.5px)}
+.stage[data-mode=benefits] .frame,.stage[data-mode=sim] .frame,.stage[data-mode=next] .frame{opacity:0;pointer-events:none}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+.shield{position:absolute;inset:0;z-index:3;cursor:default}
+.shield.off{display:none}
+.qmarks{position:absolute;inset:0;z-index:2;display:none;pointer-events:none;overflow:hidden}
+.qmarks.on{display:block}
+.qmarks i{position:absolute;font:800 90px var(--hd);color:rgba(242,193,78,.85);font-style:normal;animation:fl 3.2s ease-in-out infinite;text-shadow:0 8px 40px rgba(0,0,0,.6)}
+@keyframes fl{0%,100%{transform:translateY(0) rotate(-6deg);opacity:.2}50%{transform:translateY(-22px) rotate(6deg);opacity:1}}
+
+.view{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:6px}
+.stage[data-mode=benefits] #benefits,.stage[data-mode=sim] #sim,.stage[data-mode=next] #next{display:flex}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;width:100%}
+.card{padding:20px 20px 22px;border-radius:20px;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(14px);opacity:0;transform:translateY(22px) scale(.97)}
+.on .card{animation:in .7s cubic-bezier(.2,.7,.2,1) forwards}
+.card:nth-child(1){animation-delay:.1s}.card:nth-child(2){animation-delay:.35s}.card:nth-child(3){animation-delay:.6s}.card:nth-child(4){animation-delay:.85s}.card:nth-child(5){animation-delay:1.1s}.card:nth-child(6){animation-delay:1.35s}
+.card .n{font:700 15px var(--hd);letter-spacing:.2em;color:var(--gold)}
+.card h3{font:700 27px/1.02 var(--hd);text-transform:uppercase;letter-spacing:.02em;margin:8px 0 8px}
+.card p{font-size:13.5px;line-height:1.5;color:#c8c8d0}
+.card .big{font:800 44px var(--hd);color:var(--gold);line-height:1}
+.note{position:absolute;bottom:2px;left:0;right:0;text-align:center;color:var(--mut);font-size:12px}
+
+.simbox{width:100%;max-width:880px;display:grid;grid-template-columns:1.1fr .9fr;gap:18px}
+.sims{display:flex;flex-direction:column;gap:18px;padding:22px;border-radius:22px;background:var(--panel);border:1px solid var(--line)}
+.sim-row label{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:8px;color:#dcdce2}
+.sim-row label b{color:var(--gold);font-weight:700}
+input[type=range]{width:100%;accent-color:#f2c14e;height:4px}
+.out{padding:24px;border-radius:22px;background:linear-gradient(160deg,rgba(242,193,78,.16),rgba(242,193,78,.04));border:1px solid rgba(242,193,78,.35);display:flex;flex-direction:column;justify-content:center;gap:16px}
+.out small{color:var(--mut);font-size:12px;letter-spacing:.04em}
+.out .v{font:800 clamp(38px,4.2vw,64px)/1 var(--hd);color:var(--gold)}
+.out .v2{font:700 30px var(--hd)}
+.sim-title{font:700 22px var(--hd);letter-spacing:.14em;text-transform:uppercase}
+.road{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;width:100%;position:relative}
+.road::before{content:'';position:absolute;left:4%;right:4%;top:22px;height:2px;background:linear-gradient(90deg,var(--gold),rgba(242,193,78,.1))}
+.step{padding-top:0;opacity:0;transform:translateY(18px)}
+.on .step{animation:in .7s cubic-bezier(.2,.7,.2,1) forwards}
+.step:nth-child(1){animation-delay:.1s}.step:nth-child(2){animation-delay:.6s}.step:nth-child(3){animation-delay:1.1s}.step:nth-child(4){animation-delay:1.6s}
+.step .dot{width:44px;height:44px;border-radius:50%;background:var(--gold);color:#16120a;display:grid;place-items:center;font:800 20px var(--hd);position:relative;z-index:1;box-shadow:0 0 0 6px var(--bg)}
+.step h4{font:700 23px var(--hd);text-transform:uppercase;margin:14px 0 6px;letter-spacing:.02em}
+.step p{font-size:13.5px;line-height:1.5;color:#c8c8d0}
+.cta{margin-top:22px;padding:14px 22px;border-radius:14px;background:var(--gold);color:#16120a;font-weight:700;font-size:15px}
+.cta:hover{filter:brightness(1.08)}
+
+.ctrl{position:fixed;left:0;right:0;bottom:0;height:92px;padding:0 32px 16px;display:flex;align-items:flex-end;gap:16px;z-index:5}
+.segs{flex:1;display:flex;gap:5px;align-items:flex-end}
+.seg{flex:1;display:flex;flex-direction:column;gap:7px;text-align:left;min-width:0}
+.seg span{font:600 12px var(--hd);letter-spacing:.14em;text-transform:uppercase;color:#6d6d78;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:.2s}
+.seg i{display:block;height:4px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden}
+.seg i b{display:block;height:100%;width:0;background:var(--gold)}
+.seg:hover span{color:#fff}.seg.cur span{color:var(--gold)}.seg.done i b{width:100%}
+.btns{display:flex;gap:8px}
+.pbtn{height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-weight:600;font-size:14px;display:flex;align-items:center;gap:8px;backdrop-filter:blur(10px)}
+.pbtn.gold{background:var(--gold);color:#16120a;border-color:var(--gold)}
+.pbtn:hover{border-color:rgba(255,255,255,.35)}
+.banner{position:fixed;top:72px;left:50%;transform:translateX(-50%) translateY(-12px);padding:10px 12px 10px 18px;border-radius:99px;background:rgba(14,14,18,.92);border:1px solid var(--gold);display:none;align-items:center;gap:14px;z-index:9;font-size:14px;opacity:0;transition:.3s}
+.banner.on{display:flex;opacity:1;transform:translateX(-50%)}
+.banner button{padding:8px 16px;border-radius:99px;background:var(--gold);color:#16120a;font-weight:700;font-size:13px}
+.loader{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;transition:opacity .7s .1s,visibility 0s 1s}
+.loader.off{opacity:0;visibility:hidden}
+.loader img{width:70px;filter:invert(1)}.loader b{font:700 26px var(--hd);letter-spacing:.2em}.loader span{color:var(--mut);font-size:13px}
+
+@media (max-width:980px){
+  .main{grid-template-columns:1fr;overflow:auto;inset:64px 0 100px 0;gap:16px;padding:0 16px}
+  .copy{justify-content:flex-start}
+  h1{font-size:44px}
+  .frame{width:100%}
+  .stage{height:62vw;min-height:230px}
+  .stage[data-mode=phone]{height:calc(100vh - 220px)}
+  .stage[data-mode=phone] .frame{height:100%}
+  .grid{grid-template-columns:1fr 1fr}.simbox,.road{grid-template-columns:1fr}.road::before{display:none}
+  .seg span{display:none}.ctrl{padding:0 14px 14px}.pbtn span{display:none}
+}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+
+<header class="bar">
+  <img src="/escudo.png" alt="" /><b>NILTON SANTOS 3D</b><small>Apresentação do projeto</small>
+  <div class="sp"></div>
+  <span class="count" id="count">01 / 13</span>
+  <button class="ibtn" id="fs" title="Tela cheia (F)">⛶</button>
+</header>
+
+<main class="main">
+  <section class="copy" id="copy"></section>
+  <section class="stage" id="stage" data-mode="app">
+    <div class="frame" id="frame">
+      <iframe id="app" src="/?embed=1" allow="fullscreen" title="Plataforma"></iframe>
+      <div class="shield" id="shield"></div>
+      <div class="qmarks" id="qm"></div>
+    </div>
+
+    <div class="view" id="benefits">
+      <div class="grid">
+        <div class="card"><div class="n">01</div><h3>Mais confiança, mais conversão</h3><p>Quem vê a vista antes de pagar tem menos dúvida e fecha a compra com mais segurança.</p></div>
+        <div class="card"><div class="n">02</div><h3>Upsell natural</h3><p>Camarote, Tribuna e anéis melhores ficam visíveis e desejáveis — o torcedor sobe de categoria porque viu a diferença.</p></div>
+        <div class="card"><div class="n">03</div><h3>Setores difíceis vendem</h3><p>Norte, Sul e anel superior mostram que a vista é boa. Menos "lugar ruim" por suposição.</p></div>
+        <div class="card"><div class="n">04</div><h3>Menos atrito no suporte</h3><p>A pergunta "de onde eu vou ver?" some da central de atendimento e das redes sociais.</p></div>
+        <div class="card"><div class="n">05</div><h3>Dados de interesse</h3><p>Quais setores e cadeiras mais são olhados e abandonados: informação para precificar e dinamizar a venda.</p></div>
+        <div class="card"><div class="n">06</div><h3>Marca e patrocínio</h3><p>Mídia LED, ativações e identidade do clube dentro da experiência. Imagem de clube inovador.</p></div>
+      </div>
+      <div class="note">Ganhos esperados — hipóteses a validar em um jogo-piloto.</div>
+    </div>
+
+    <div class="view" id="sim">
+      <div class="simbox">
+        <div class="sims">
+          <div class="sim-title">Simulador ilustrativo</div>
+          <div class="sim-row"><label>Público médio por jogo <b id="lPub"></b></label><input type="range" id="pub" min="5000" max="45000" step="1000" value="25000"></div>
+          <div class="sim-row"><label>Jogos em casa por ano <b id="lJog"></b></label><input type="range" id="jog" min="10" max="35" step="1" value="19"></div>
+          <div class="sim-row"><label>Preço médio do ingresso <b id="lPre"></b></label><input type="range" id="pre" min="20" max="150" step="5" value="55"></div>
+          <div class="sim-row"><label>Ingressos extras vendidos (conversão) <b id="lCon"></b></label><input type="range" id="con" min="0" max="10" step="0.5" value="2"></div>
+          <div class="sim-row"><label>Compradores que sobem de categoria <b id="lUp"></b></label><input type="range" id="up" min="0" max="15" step="0.5" value="3"></div>
+        </div>
+        <div class="out">
+          <div><small>Ingressos extras por ano</small><div class="v2" id="oTk">0</div></div>
+          <div><small>Receita adicional estimada por ano</small><div class="v" id="oRev">R$ 0</div></div>
+          <small>Cenário com as <b>suas</b> premissas — não é previsão. O piloto serve para medir os números reais.</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="view" id="next">
+      <div style="width:100%;display:flex;flex-direction:column;align-items:center">
+        <div class="road">
+          <div class="step"><div class="dot">1</div><h4>Integrar à bilheteria</h4><p>Conectar a escolha de assento ao sistema que o clube já usa (Ingresse): disponibilidade, preço e pagamento reais.</p></div>
+          <div class="step"><div class="dot">2</div><h4>Mapa real de assentos</h4><p>Trocar a geometria estimada pela planta e pelo mapa de cadeiras oficiais. Visão ainda mais fiel.</p></div>
+          <div class="step"><div class="dot">3</div><h4>Piloto em um jogo</h4><p>Ativar em uma partida e comparar conversão, ticket médio e suporte com o jogo anterior.</p></div>
+          <div class="step"><div class="dot">4</div><h4>Medir e escalar</h4><p>Ajustar com dados reais e levar para todos os jogos, shows e eventos do estádio.</p></div>
+        </div>
+        <button class="cta" id="try">Experimentar a plataforma agora →</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="ctrl">
+  <div class="segs" id="segs"></div>
+  <div class="btns">
+    <button class="pbtn" id="prev" title="Anterior (←)">‹</button>
+    <button class="pbtn gold" id="play" title="Play/Pause (espaço)">❚❚ <span>Pausar</span></button>
+    <button class="pbtn" id="nextb" title="Próximo (→)">›</button>
+    <button class="pbtn" id="ctl" title="Mexer na plataforma">✋ <span>Assumir o controle</span></button>
+  </div>
+</footer>
+
+<div class="banner" id="banner"><span>Você está no controle — explore à vontade.</span><button id="resume">Retomar apresentação</button></div>
+<div class="loader" id="loader"><img src="/escudo.png" alt=""><b>NILTON SANTOS 3D</b><span>Carregando a plataforma…</span></div>
+
+<script>
+const $ = (s) => document.querySelector(s)
+const frame = $('#app')
+const send = (cmd, args = {}) => frame.contentWindow && frame.contentWindow.postMessage({ __bot: 1, cmd, ...args }, '*')
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v))
+const lerp = (a, b, t) => a + (b - a) * t
+const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
+const seg = (t, a, b) => ease(clamp((t - a) / (b - a), 0, 1))
+
+const REC = location.search.includes('rec')
+const STEPS = [
+  { id: 'capa', nome: 'Abertura', stage: 'app', dur: 8000,
+    kicker: 'Projeto · Estádio Nilton Santos', title: 'Ingresso com <em>vista</em>.',
+    lead: 'Escolha o setor. Escolha a cadeira. Veja o jogo antes de comprar.',
+    chips: ['≈ 45 mil cadeiras', '9 setores', '100% no navegador'],
+    init: [['reset'], ['match', { id: 'cui' }], ['night', { v: false }], ['roof', { v: true }], ['overview']],
+    at: [[4200, 'roof', { v: false }]] },
+  { id: 'problema', nome: 'O problema', stage: 'app', dim: true, dur: 9500,
+    kicker: 'O problema', title: 'Hoje o torcedor compra <em>no escuro</em>.',
+    pts: ['Mapa 2D de blocos coloridos: sem noção de altura, distância ou cobertura.', 'Na hora de pagar vem a dúvida: “será que dá pra ver bem dali?”', 'Resultado: carrinho abandonado, setores mal vendidos e suporte sobrecarregado.'],
+    init: [['night', { v: false }], ['roof', { v: false }], ['overview']], qm: true },
+  { id: 'solucao', nome: 'A solução', stage: 'app', dur: 8500,
+    kicker: 'A solução', title: 'O estádio inteiro, em <em>3D</em>.',
+    pts: ['Cada cadeira do Nilton Santos: anéis, cobertura, arcos, pista e gramado.', 'Roda no celular e no computador, direto no navegador. Sem baixar app.', 'Mosaico BFR, escudo e a identidade do clube dentro da experiência.'],
+    init: [['overview'], ['roof', { v: true }]],
+    at: [[3600, 'roof', { v: false }]],
+    tw: [[0, 8500, (p) => ['orbit', { theta: 0.4 + p * 1.5 }]]] },
+  { id: 'setor', nome: 'Setor', stage: 'app', dur: 12000,
+    kicker: 'Passo 1', title: 'Escolha o setor <em>tocando nele</em>.',
+    pts: ['Preço, lugares livres e perfil de cada setor, num olhar.', 'Setores bloqueados e liberados por demanda, como na operação real.', 'Minimapa 2D sempre à mão.'],
+    init: [['overview']],
+    at: [[900, 'hover', { id: 'leste-sup' }], [2300, 'hover', { id: 'leste-inf' }], [3700, 'hover', { id: 'oeste-inf' }], [5100, 'hover', { id: 'norte' }], [6500, 'hover', { id: 'sul' }], [7900, 'hover', { id: 'oeste-inf' }], [9200, 'sector', { id: 'oeste-inf' }]] },
+  { id: 'cadeira', nome: 'Cadeira', stage: 'app', dur: 9000,
+    kicker: 'Passo 2', title: 'Cada cadeira, <em>uma decisão informada</em>.',
+    pts: ['Verde: livre · cinza: ocupada · dourada: no seu carrinho.', 'Passe o mouse (ou toque) para ver fila, cadeira e preço.', 'Sem ligar para ninguém para saber se há lugar.'],
+    init: [['sector', { id: 'oeste-inf' }]],
+    tw: [[500, 8500, (p) => ['orbit', { theta: Math.atan2(0, -68) + Math.sin(p * Math.PI * 2) * 0.35 }]]] },
+  { id: 'vista', nome: 'A vista', stage: 'app', dur: 15000,
+    kicker: 'Passo 3 · O diferencial', title: 'A <em>vista exata</em> da sua cadeira.',
+    pts: ['Câmera na altura dos olhos de quem está sentado.', 'Olhe em volta: gramado, pista, cobertura, torcida.', 'O minimapa mostra onde você está e para onde olha.', 'Quer outra? Troque para a cadeira ao lado em um toque.'],
+    init: [['seat', { id: 'oeste-inf', row: 0.45 }]],
+    tw: [[1200, 5000, (p) => ['look', { yaw: lerp(0, -1.0, ease(p)), pitch: 0 }]],
+         [5000, 10000, (p) => ['look', { yaw: lerp(-1.0, 1.0, ease(p)), pitch: 0 }]],
+         [10000, 13500, (p) => ['look', { yaw: lerp(1.0, 0, ease(p)), pitch: lerp(0, 0.55, Math.sin(p * Math.PI)) }]]] },
+  { id: 'noite', nome: 'Dia e noite', stage: 'app', dur: 8500,
+    kicker: 'Detalhe', title: 'Dia ou noite, <em>o clima do jogo</em>.',
+    pts: ['Jogo noturno com refletores acesos.', 'Dá para ver como a luz e a cobertura mudam a experiência.'],
+    init: [['seat', { id: 'oeste-inf', row: 0.45 }], ['look', { yaw: 0, pitch: 0 }]],
+    at: [[900, 'night', { v: true }], [6200, 'night', { v: false }]] },
+  { id: 'compra', nome: 'Compra', stage: 'app', dur: 15000,
+    kicker: 'Passo 4', title: 'Da escolha ao ingresso <em>em segundos</em>.',
+    pts: ['Inteira, meia, sócio e gratuidade legal por setor.', 'Pix com reserva da cadeira por tempo limitado.', 'Ingresso com QR e atalho para rever a vista.'],
+    init: [['seat', { id: 'oeste-inf', row: 0.45 }], ['night', { v: false }]],
+    at: [[900, 'add'], [3400, 'panel', { name: 'cart' }], [6800, 'panel', { name: 'checkout' }], [10200, 'pay']] },
+  { id: 'celular', nome: 'Celular', stage: 'phone', dur: 13000,
+    kicker: 'Em qualquer tela', title: 'No celular, <em>do mesmo jeito</em>.',
+    pts: ['Layout pensado para o polegar: lista de setores embaixo, vista em tela cheia.', 'Toque aproximado: pega a cadeira livre mais próxima do dedo.', 'Pinça para aproximar, arrasto para olhar em volta.'],
+    init: [['panel'], ['night', { v: false }]],
+    at: [[1500, 'overview'], [4200, 'sector', { id: 'oeste-inf' }], [7600, 'seat', { id: 'oeste-inf', row: 0.6 }]],
+    tw: [[9000, 12500, (p) => ['look', { yaw: lerp(0, -0.9, ease(p)), pitch: 0 }]]] },
+  { id: 'clube', nome: 'Painel do clube', stage: 'app', dur: 13000,
+    kicker: 'Para o clube', title: 'O clube <em>controla a demanda</em> em tempo real.',
+    pts: ['Liberar ou bloquear setores com um toque.', 'Norte e Oeste Superior abrem conforme a procura.', 'A mudança aparece na hora no estádio 3D e na venda.'],
+    init: [['reset'], ['match', { id: 'cui' }], ['overview']],
+    at: [[1200, 'panel', { name: 'admin' }], [4200, 'toggleSector', { id: 'norte', open: true }], [6200, 'toggleSector', { id: 'oeste-sup-a', open: true }], [8800, 'panel'], [9300, 'hover', { id: 'norte' }], [11200, 'hover', { id: 'oeste-sup-a' }]] },
+  { id: 'ganhos', nome: 'Ganhos', stage: 'benefits', dur: 17000,
+    kicker: 'O que o clube ganha', title: 'Tecnologia que <em>vende ingresso</em>.',
+    lead: 'Mais segurança para o torcedor, mais receita e mais informação para o clube.',
+    init: [['overview']] },
+  { id: 'simulador', nome: 'Simulador', stage: 'sim', dur: 26000,
+    kicker: 'Faça a conta', title: 'Mexa nas <em>premissas</em>.',
+    lead: 'Arraste os controles e veja o impacto potencial. Os números são seus, não promessas.',
+    init: [['overview']],
+    at: [[1800, '@sim', { id: 'con', v: 5 }], [4200, '@sim', { id: 'pre', v: 80 }], [6800, '@sim', { id: 'up', v: 8 }], [9400, '@sim', { id: 'pub', v: 38000 }]] },
+  { id: 'proximos', nome: 'Próximos passos', stage: 'next', dur: 13000,
+    kicker: 'Próximos passos', title: 'Como <em>colocar em campo</em>.',
+    lead: 'Do demo a um jogo-piloto, com a bilheteria atual do clube.',
+    init: [['overview']] },
+]
+
+if (REC) { STEPS.forEach((s) => { if (s.id === 'ganhos') s.dur = 15000; if (s.id === 'simulador') s.dur = 14500; if (s.id === 'proximos') s.dur = 12000 }) }
+// ---------- interface ----------
+const copy = $('#copy'), stage = $('#stage'), segsEl = $('#segs')
+STEPS.forEach((s, i) => {
+  const b = document.createElement('button')
+  b.className = 'seg'; b.innerHTML = `<span>${s.nome}</span><i><b></b></i>`
+  b.onclick = () => { stopControl(); goto(i); play(true) }
+  segsEl.appendChild(b)
+})
+const segEls = [...segsEl.children]
+
+let idx = -1, T = 0, playing = false, ready = false, last = performance.now(), fired = new Set(), control = false, lastTw = 0
+
+function render(s) {
+  copy.innerHTML = ''
+  const add = (html, cls) => { const d = document.createElement('div'); if (cls) d.className = cls; d.innerHTML = html; copy.appendChild(d) }
+  add(s.kicker, 'kicker')
+  add(`<h1>${s.title}</h1>`)
+  if (s.lead) add(s.lead, 'lead')
+  if (s.chips) add(s.chips.map((c) => `<span>${c}</span>`).join(''), 'chips')
+  if (s.pts) { const ul = document.createElement('ul'); ul.className = 'pts'; ul.innerHTML = s.pts.map((p) => `<li>${p}</li>`).join(''); copy.appendChild(ul) }
+  stage.dataset.mode = s.stage
+  $('#frame').classList.toggle('dim', !!s.dim)
+  $('#qm').classList.toggle('on', !!s.qm)
+  ;['benefits', 'sim', 'next'].forEach((id) => { const el = $('#' + id); el.classList.toggle('on', s.stage === id || (id === 'next' && s.stage === 'next')) })
+  if (s.qm) { $('#qm').innerHTML = [[12, 18], [70, 12], [36, 55], [82, 62], [18, 74], [58, 30]].map(([x, y], i) => `<i style="left:${x}%;top:${y}%;animation-delay:${i * .4}s">?</i>`).join('') }
+  $('#count').textContent = String(idx + 1).padStart(2, '0') + ' / ' + String(STEPS.length).padStart(2, '0')
+  segEls.forEach((el, i) => { el.classList.toggle('cur', i === idx); el.classList.toggle('done', i < idx); el.querySelector('b').style.width = i < idx ? '100%' : '0%' })
+}
+
+function goto(i) {
+  idx = clamp(i, 0, STEPS.length - 1); T = 0; fired = new Set()
+  const s = STEPS[idx]
+  render(s)
+  setTimeout(() => (s.init || []).forEach(([c, a]) => send(c, a)), s.stage === 'phone' ? 700 : 0)
+}
+function play(v) { playing = v; $('#play').innerHTML = v ? '❚❚ <span>Pausar</span>' : '▶ <span>Continuar</span>' }
+
+function tick(now) {
+  const dt = Math.min(64, now - last); last = now
+  if (playing && ready && idx >= 0) {
+    const s = STEPS[idx]
+    T += dt
+    ;(s.at || []).forEach((a, k) => { if (T >= a[0] && !fired.has(k)) { fired.add(k); if (a[1][0] === '@') local(a[1], a[2]); else send(a[1], a[2] || {}) } })
+    if (s.tw && now - lastTw > 33) {
+      lastTw = now
+      s.tw.forEach(([t0, t1, fn]) => { if (T >= t0 && T <= t1) { const r = fn((T - t0) / (t1 - t0)); send(r[0], r[1]) } })
+    }
+    segEls[idx].querySelector('b').style.width = Math.min(100, (T / s.dur) * 100) + '%'
+    if (T >= s.dur) { if (idx < STEPS.length - 1) goto(idx + 1); else { play(false); segEls[idx].querySelector('b').style.width = '100%'; window.__done = true } }
+  }
+  requestAnimationFrame(tick)
+}
+requestAnimationFrame(tick)
+
+function local(c, a) {
+  if (c === '@sim' && !userTouched) {
+    const el = $('#' + a.id), from = +el.value, t0 = performance.now()
+    const st = (n) => { const p = clamp((n - t0) / 900, 0, 1); el.value = lerp(from, a.v, ease(p)); sim(); if (p < 1) requestAnimationFrame(st) }
+    requestAnimationFrame(st)
+  }
+}
+let userTouched = false
+
+// ---------- controle manual ----------
+function startControl() {
+  control = true; play(false)
+  $('#shield').classList.add('off'); $('#banner').classList.add('on')
+  const s = STEPS[idx]
+  if (s.stage === 'benefits' || s.stage === 'sim' || s.stage === 'next') { stage.dataset.mode = 'app'; send('overview') }
+}
+function stopControl() {
+  if (!control) return
+  control = false
+  $('#shield').classList.remove('off'); $('#banner').classList.remove('on')
+  render(STEPS[idx])
+}
+$('#ctl').onclick = () => (control ? stopControl() : startControl())
+$('#try').onclick = startControl
+$('#resume').onclick = () => { stopControl(); goto(idx); play(true) }
+$('#play').onclick = () => { if (control) { stopControl(); goto(idx) } play(!playing) }
+$('#prev').onclick = () => { stopControl(); goto(idx - 1); play(true) }
+$('#nextb').onclick = () => { stopControl(); goto(idx + 1); play(true) }
+$('#fs').onclick = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen())
+addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT') return
+  if (e.key === ' ') { e.preventDefault(); $('#play').click() }
+  if (e.key === 'ArrowRight') $('#nextb').click()
+  if (e.key === 'ArrowLeft') $('#prev').click()
+  if (e.key.toLowerCase() === 'f') $('#fs').click()
+  if (e.key === 'Escape' && control) $('#resume').click()
+})
+
+// ---------- simulador ----------
+const fmt = (n) => Math.round(n).toLocaleString('pt-BR')
+function animNum(el, to, pre = '') {
+  const from = Number(el.dataset.v || 0); const t0 = performance.now()
+  const step = (n) => { const p = clamp((n - t0) / 450, 0, 1); const v = lerp(from, to, ease(p)); el.textContent = pre + fmt(v); el.dataset.v = v; if (p < 1) requestAnimationFrame(step); else el.dataset.v = to }
+  requestAnimationFrame(step)
+}
+function sim() {
+  const pub = +$('#pub').value, jog = +$('#jog').value, pre = +$('#pre').value, con = +$('#con').value, up = +$('#up').value
+  $('#lPub').textContent = fmt(pub); $('#lJog').textContent = jog; $('#lPre').textContent = 'R$ ' + pre
+  $('#lCon').textContent = con.toFixed(1).replace('.', ',') + '%'; $('#lUp').textContent = up.toFixed(1).replace('.', ',') + '%'
+  const extras = pub * jog * (con / 100)
+  const rev = extras * pre + pub * jog * (up / 100) * (pre * 0.35)
+  animNum($('#oTk'), extras); animNum($('#oRev'), rev, 'R$ ')
+}
+;['pub', 'jog', 'pre', 'con', 'up'].forEach((id) => $('#' + id).addEventListener('input', (e) => { if (e.isTrusted) userTouched = true; sim(); if (STEPS[idx].id === 'simulador') play(false) }))
+sim()
+
+// ---------- início ----------
+function begin() {
+  if (ready) return
+  ready = true
+  window.__t0 = Date.now()
+  $('#loader').classList.add('off')
+  goto(0); play(true)
+}
+addEventListener('message', (e) => { if (e.data && e.data.__bot === 1 && e.data.ready) setTimeout(begin, 400) })
+setTimeout(begin, 15000)
+render(STEPS[0])
+</script>
+</body>
+</html>
