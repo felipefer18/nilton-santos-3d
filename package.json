@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite --host",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview", "pacote": "node scripts/pacote.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",

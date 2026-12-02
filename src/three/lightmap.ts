@@ -1,5 +1,6 @@
 // Mapas de sombra calculados no Blender (blender/build.py).
 import * as THREE from 'three'
+import { asset } from '../lib/assets'
 
 export const TERRACE_URL = '/models/sombra-degraus.png'
 export const GROUND_URL = '/models/sombra-campo.png'
@@ -28,7 +29,7 @@ function terracePixels() {
       resolve(ctx.getImageData(0, 0, c.width, c.height))
     }
     img.onerror = reject
-    img.src = TERRACE_URL
+    img.src = asset(TERRACE_URL)
   })
   return pixels
 }

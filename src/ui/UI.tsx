@@ -5,6 +5,7 @@ import {
   MATCHES, MATCH_BY_ID, TYPE_LABEL, availability, brl, isSectorOpen, minPrice, seatKey, soldMask, typesFor, unitPrice,
 } from '../lib/commerce'
 import { Minimap } from './Minimap'
+import { asset } from '../lib/assets'
 
 const nf = (n: number) => n.toLocaleString('pt-BR')
 
@@ -60,7 +61,7 @@ function TopBar() {
   return (
     <header className="top">
       <button className="brand" onClick={goOverview} aria-label="Início">
-        <img src="/escudo.png" alt="Botafogo" className="crest" />
+        <img src={asset('/escudo.png')} alt="Botafogo" className="crest" />
         <span><b>NILTON SANTOS</b><small>Ingressos 3D</small></span>
       </button>
       <button className="match" onClick={() => setPanel('matches')}>
@@ -413,7 +414,7 @@ function Success() {
           return (
             <div className="ticket" key={c.key} style={{ '--c': d.accent } as React.CSSProperties}>
               <div className="t-main">
-                <img src="/escudo.png" className="crest sm" alt="" />
+                <img src={asset('/escudo.png')} className="crest sm" alt="" />
                 <small>{m.comp} · {m.date} · {m.time}</small>
                 <b className="t-vs">BOTAFOGO x {m.away.toUpperCase()}</b>
                 <div className="t-grid">

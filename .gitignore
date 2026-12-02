@@ -3,3 +3,5 @@ dist/
 video/
 *.log
 blender/data.json
+entrega/
+dist-pacote/

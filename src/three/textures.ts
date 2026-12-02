@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { asset } from '../lib/assets'
 
 const cv = (w: number, h: number) => {
   const c = document.createElement('canvas')
@@ -96,7 +97,7 @@ export function makeInfieldTexture(quality: 'high' | 'low') {
     ctx.save(); ctx.translate(cx, cy - 53.2 * s); ctx.rotate(Math.PI); ctx.globalAlpha = 0.92; ctx.drawImage(img, -w / 2, -h / 2, w, h); ctx.restore()
     t.needsUpdate = true
   }
-  img.src = '/escudo.png'
+  img.src = asset('/escudo.png')
   return t
 }
 
@@ -150,7 +151,7 @@ export function makeSignTexture(text: string, widthM: number, crest = false) {
     t.needsUpdate = true
   }
   draw()
-  if (crest) { const img = new Image(); img.onload = () => draw(img); img.src = '/escudo.png' }
+  if (crest) { const img = new Image(); img.onload = () => draw(img); img.src = asset('/escudo.png') }
   return t
 }
 

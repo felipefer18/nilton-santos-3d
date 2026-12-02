@@ -1,3 +1,4 @@
+import './lib/assets'
 import { createRoot } from 'react-dom/client'
 import App from './App'
 import { initRemote } from './lib/remote'

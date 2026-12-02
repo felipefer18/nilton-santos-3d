@@ -1,5 +1,7 @@
 import { lazy, Suspense, useState } from 'react'
 import { UI } from './ui/UI'
+import { Welcome } from './ui/Welcome'
+import { asset } from './lib/assets'
 
 const Scene = lazy(() => import('./three/Scene'))
 
@@ -14,8 +16,9 @@ export default function App() {
       </div>
       <div className="vignette" />
       <UI />
+      <Welcome />
       <div className={`splash${ready ? ' off' : ''}`}>
-        <img src="/escudo.png" alt="" />
+        <img src={asset('/escudo.png')} alt="" />
         <b>ESTÁDIO NILTON SANTOS</b>
         <span>Montando o estádio em 3D…</span>
         <div className="bar"><i /></div>
