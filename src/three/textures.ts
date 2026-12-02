@@ -110,32 +110,6 @@ export function makePracticePitch() {
   return tex(c)
 }
 
-export function makeFacadeTexture() {
-  const c = cv(512, 256)
-  const ctx = c.getContext('2d')!
-  const g = ctx.createLinearGradient(0, 0, 0, 256)
-  g.addColorStop(0, '#e8e6df'); g.addColorStop(0.55, '#d9d6cc'); g.addColorStop(1, '#a8a49a')
-  ctx.fillStyle = g; ctx.fillRect(0, 0, 512, 256)
-  // faixas horizontais de janelas e frestas verticais
-  ctx.fillStyle = 'rgba(40,42,48,0.78)'
-  for (const y of [150, 112, 74]) ctx.fillRect(0, y, 512, 14)
-  ctx.fillStyle = 'rgba(0,0,0,0.12)'
-  for (let x = 0; x < 512; x += 64) ctx.fillRect(x, 0, 3, 256)
-  ctx.fillStyle = 'rgba(232,168,56,0.55)'
-  ctx.fillRect(0, 226, 512, 12)
-  return tex(c)
-}
-
-export function makeRoofTexture() {
-  const c = cv(256, 256)
-  const ctx = c.getContext('2d')!
-  ctx.fillStyle = '#f4f3ef'; ctx.fillRect(0, 0, 256, 256)
-  ctx.strokeStyle = 'rgba(120,120,125,0.28)'; ctx.lineWidth = 2
-  for (let x = 0; x <= 256; x += 32) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 256); ctx.stroke() }
-  for (let i = 0; i < 300; i++) { ctx.fillStyle = `rgba(90,86,70,${Math.random() * 0.05})`; ctx.fillRect(Math.random() * 256, Math.random() * 256, 30, 6) }
-  return tex(c)
-}
-
 export function makeLedTexture() {
   const c = cv(1024, 64)
   const ctx = c.getContext('2d')!

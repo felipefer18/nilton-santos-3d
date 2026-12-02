@@ -4,6 +4,7 @@ import { Sky, Stars } from '@react-three/drei'
 import * as THREE from 'three'
 import { useStore } from '../lib/store'
 import { makeInfieldTexture, makeLedTexture, makePracticePitch } from './textures'
+import { shadowTexture, GROUND_URL } from './lightmap'
 
 const noRay = () => null
 
@@ -18,6 +19,11 @@ export function Field() {
       <mesh rotation-x={-Math.PI / 2} position-y={0.03} raycast={noRay}>
         <planeGeometry args={[190, 126]} />
         <meshStandardMaterial map={tex} roughness={0.95} />
+      </mesh>
+      {/* sombra da estrutura sobre o gramado e a pista */}
+      <mesh rotation-x={-Math.PI / 2} position-y={0.06} raycast={noRay}>
+        <planeGeometry args={[190, 126]} />
+        <meshBasicMaterial map={shadowTexture(GROUND_URL)} blending={THREE.MultiplyBlending} premultipliedAlpha transparent depthWrite={false} toneMapped={false} />
       </mesh>
       {[-1, 1].map((s) => (
         <mesh key={s} position={[0, 0.5, s * 39.5]} raycast={noRay}>

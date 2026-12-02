@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { Html, PerformanceMonitor } from '@react-three/drei'
 import { EffectComposer, Bloom, Vignette, ToneMapping } from '@react-three/postprocessing'
@@ -7,8 +7,8 @@ import * as THREE from 'three'
 import { useStore } from '../lib/store'
 import { SECTORS, getSeats } from '../lib/stadium'
 import { MATCH_BY_ID, isSectorOpen } from '../lib/commerce'
-import { Terraces, Roof } from './Structure'
-import { Arches } from './Arches'
+import { Terraces } from './Structure'
+import { Baked } from './Baked'
 import { Details } from './Details'
 import { Seats } from './Seats'
 import { Field, Surroundings, Atmosphere } from './World'
@@ -72,8 +72,9 @@ export default function Scene({ onReady }: { onReady: () => void }) {
       <Field />
       <Terraces />
       <Seats />
-      <Roof />
-      <Arches />
+      <Suspense fallback={null}>
+        <Baked />
+      </Suspense>
       <Details />
       <Labels />
       <CameraRig />

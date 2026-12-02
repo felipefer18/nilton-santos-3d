@@ -1,10 +1,11 @@
-import { useLayoutEffect, useMemo, useRef } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { useStore } from '../lib/store'
 import { SECTORS, SECTOR_BY_ID, getSeats, type SectorId } from '../lib/stadium'
 import { MATCH_BY_ID, isSectorOpen, seatKey, soldMask } from '../lib/commerce'
 import { buildSeatGeometry } from './geometry'
 import { nearestFree } from './pick'
+import { seatLight } from './lightmap'
 
 const WHITE = new THREE.Color('#e6e8ea')
 const BLACK = new THREE.Color('#15161a')
@@ -44,6 +45,9 @@ function SectorSeats({ id, geo }: { id: SectorId; geo: THREE.BufferGeometry }) {
   const goSeat = useStore((s) => s.goSeat)
   const setHoverSeat = useStore((s) => s.setHoverSeat)
 
+  const [light, setLight] = useState<Float32Array | null>(null)
+  useEffect(() => { seatLight(set.uv).then(setLight).catch(() => {}) }, [set])
+
   const pick = mode === 'sector' && sectorId === id
   const open = isSectorOpen(MATCH_BY_ID[matchId], id, overrides)
 
@@ -76,14 +80,14 @@ function SectorSeats({ id, geo }: { id: SectorId; geo: THREE.BufferGeometry }) {
         else tmp.copy(sold ? SOLD : FREE)
       } else {
         const b = set.base[i]
-        tmp.copy(b === 0 ? WHITE : b === 1 ? BLACK : PREM).multiplyScalar(set.shade[i])
+        tmp.copy(b === 0 ? WHITE : b === 1 ? BLACK : PREM).multiplyScalar(set.shade[i] * (light ? light[i] * 1.12 : 1))
         if (inCart.has(i)) tmp.copy(GOLD)
       }
       if (focusIdx === i) tmp.setRGB(0, 0, 0)
       m.setColorAt(i, tmp)
     }
     if (m.instanceColor) m.instanceColor.needsUpdate = true
-  }, [set, pick, matchId, purchased, cart, id, open, focusIdx])
+  }, [set, pick, matchId, purchased, cart, id, open, focusIdx, light])
 
   useLayoutEffect(() => {
     material.color.set(open ? '#ffffff' : '#a08a8a')

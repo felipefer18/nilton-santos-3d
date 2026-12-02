@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import {
-  NB, SUB, U0, DU, profile, ringPt, shadeAt, hash32, FACADE_D, WALL_TOP,
-  ROOF_RIM_D, ROOF_RIM_Y, ROOF_OUT_D, ROOF_OUT_Y, isOpenEnd, type Tag, type Seg,
+  NB, SUB, U0, DU, profile, ringPt, shadeAt, hash32,
+  ROOF_RIM_Y, ROOF_OUT_Y, type Tag, type Seg,
 } from '../lib/stadium'
 
 const COL = {
@@ -29,9 +29,13 @@ const P = (phi: number, d: number, y: number, out: number[]) => {
 export function buildTerrace(blocks: number[], tags: Tag[], aisle = false): THREE.BufferGeometry {
   const pos: number[] = []
   const col: number[] = []
+  const uv: number[] = [] // u = ângulo, v = trecho do perfil (usado pelo mapa de sombras do Blender)
   let q = 0
   const c = new THREE.Color()
-  const push = (phi0: number, phi1: number, s0: Seg, s1: Seg, tint: THREE.Color | null) => {
+  const push = (phi0: number, phi1: number, s0: Seg, s1: Seg, tint: THREE.Color | null, s: number, ns: number) => {
+    const u0 = (phi0 - U0) / (Math.PI * 2), u1 = (phi1 - U0) / (Math.PI * 2)
+    const v0 = s / ns, v1 = (s + 1) / ns
+    uv.push(u0, v0, u0, v1, u1, v1, u0, v0, u1, v1, u1, v0)
     const a: number[] = [], b: number[] = [], cc: number[] = [], dd: number[] = []
     P(phi0, s0.d0, s0.y0, a); P(phi0, s0.d1, s0.y1, b)
     P(phi1, s1.d1, s1.y1, cc); P(phi1, s1.d0, s1.y0, dd)
@@ -55,7 +59,7 @@ export function buildTerrace(blocks: number[], tags: Tag[], aisle = false): THRE
       for (let s = 0; s < p0.length; s++) {
         if (!tags.includes(p0[s].tag)) continue
         if (Math.abs(p0[s].d1 - p0[s].d0) + Math.abs(p0[s].y1 - p0[s].y0) < 1e-4) continue
-        push(phiC - w, phiC + w, p0[s], p1[s], COL.aisle)
+        push(phiC - w, phiC + w, p0[s], p1[s], COL.aisle, s, p0.length)
       }
     }
   } else {
@@ -69,7 +73,7 @@ export function buildTerrace(blocks: number[], tags: Tag[], aisle = false): THRE
           const len0 = Math.abs(p0[s].d1 - p0[s].d0) + Math.abs(p0[s].y1 - p0[s].y0)
           const len1 = Math.abs(p1[s].d1 - p1[s].d0) + Math.abs(p1[s].y1 - p1[s].y0)
           if (len0 + len1 < 1e-4) continue
-          push(phi0, phi1, p0[s], p1[s], null)
+          push(phi0, phi1, p0[s], p1[s], null, s, p0.length)
         }
       }
     }
@@ -77,67 +81,15 @@ export function buildTerrace(blocks: number[], tags: Tag[], aisle = false): THRE
   const g = new THREE.BufferGeometry()
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
   g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3))
-  g.computeVertexNormals()
-  return g
-}
-
-// fachada externa (anel vertical) com UV por comprimento de arco
-export function buildFacade(): THREE.BufferGeometry {
-  const N = 360
-  const pos: number[] = [], uv: number[] = [], idx: number[] = []
-  let acc = 0
-  let prev: [number, number] | null = null
-  for (let i = 0; i <= N; i++) {
-    const phi = (i / N) * Math.PI * 2
-    const [x, z] = ringPt(phi, FACADE_D)
-    if (prev) acc += Math.hypot(x - prev[0], z - prev[1])
-    prev = [x, z]
-    pos.push(x, 0, z, x, WALL_TOP, z)
-    uv.push(acc / 14, 0, acc / 14, 1)
-  }
-  for (let i = 0; i < N; i++) {
-    if (isOpenEnd(((i + 0.5) / N) * Math.PI * 2)) continue
-    const a = i * 2
-    idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3)
-  }
-  const g = new THREE.BufferGeometry()
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
   g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2))
-  g.setIndex(idx)
   g.computeVertexNormals()
-  g.userData.perimeter = acc
   return g
 }
 
-// membrana da cobertura (anel entre o aro interno e a borda externa)
+// altura da cobertura (t = 0 no aro interno, 1 na borda)
 export function roofY(t: number) {
   return ROOF_RIM_Y + (ROOF_OUT_Y - ROOF_RIM_Y) * t + 1.3 * Math.sin(Math.PI * t)
 }
-export function buildRoof(): THREE.BufferGeometry {
-  const N = 300, R = 6
-  const pos: number[] = [], uv: number[] = [], idx: number[] = []
-  for (let i = 0; i <= N; i++) {
-    const phi = (i / N) * Math.PI * 2
-    for (let r = 0; r <= R; r++) {
-      const t = r / R
-      const d = ROOF_RIM_D + (ROOF_OUT_D - ROOF_RIM_D) * t
-      const [x, z] = ringPt(phi, d)
-      pos.push(x, roofY(t), z)
-      uv.push((i / N) * 90, t * 3)
-    }
-  }
-  for (let i = 0; i < N; i++) for (let r = 0; r < R; r++) {
-    const a = i * (R + 1) + r, b = (i + 1) * (R + 1) + r
-    idx.push(a, b, a + 1, a + 1, b, b + 1)
-  }
-  const g = new THREE.BufferGeometry()
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
-  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2))
-  g.setIndex(idx)
-  g.computeVertexNormals()
-  return g
-}
-
 // cadeira: assento + encosto (dois blocos) apontando para +z local
 export function buildSeatGeometry(simple: boolean): THREE.BufferGeometry {
   const parts: THREE.BufferGeometry[] = []
@@ -186,5 +138,3 @@ export function makeRods(pairs: [THREE.Vector3, THREE.Vector3][], radius: number
   mesh.frustumCulled = false
   return mesh
 }
-
-export { ROOF_RIM_D, ROOF_OUT_D, ROOF_RIM_Y, ROOF_OUT_Y }

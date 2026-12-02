@@ -28,3 +28,12 @@ que preencha `SeatSet` (posição, giro, fila, cadeira). O resto (3D, UI, carrin
   pórticos e telão, mosaico BFR/escudos, túnel, bancos de reservas e guarda-corpo.
 
 Voltar para a primeira versão: `git switch main`. Voltar para a nova: `git switch realismo-etapa-1`.
+- tag `v2-etapa1`: etapa 1 aprovada.
+- branch `realismo-etapa-2`: estrutura modelada no Blender (`public/models/estrutura.glb`), sombras
+  calculadas nos degraus, cadeiras e campo, e grão de concreto.
+
+## Modelo do Blender
+`blender/build.py` modela e calcula as sombras. Para recriar: `npm run modelo`
+(usa o Blender 5.3 portátil em `%LOCALAPPDATA%\Programs\Blender-portatil`, ou a variável `BLENDER`).
+Se mudar a geometria em `src/lib/stadium.ts`, rode esse comando de novo (e confira as constantes
+repetidas no início de `build.py`).

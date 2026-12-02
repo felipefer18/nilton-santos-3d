@@ -131,6 +131,7 @@ export function profile(phi: number): Seg[] {
   return out
 }
 
+export const PROFILE_SEGS = 4 + 2 * N_LOWER + 2 * N_DECK + 2 * N_UP_MAX
 export const shadeAt = (d: number) => lerp(1, 0.58, smooth(ROOF_RIM_D - 1.5, ROOF_RIM_D + 1, d))
 
 // ângulo em que a ponta (Norte/Sul) é aberta atrás, com pórticos de concreto
@@ -295,6 +296,7 @@ export interface SeatSet {
   blk: Uint8Array
   base: Uint8Array // 0 branco, 1 preto, 2 premium
   shade: Float32Array
+  uv: Float32Array // posição da cadeira no mapa de sombras dos degraus
   rowStart: Int32Array // índice do primeiro assento de cada descrição de fila
   rowDescCount: number
   rowOfIdx: Uint8Array // índice da descrição da fila
@@ -337,7 +339,7 @@ export function getSeats(): Record<SectorId, SeatSet> {
 function buildSector(def: SectorDef): SeatSet {
   const rows = rowDescs(def)
   const px: number[] = [], py: number[] = [], pz: number[] = []
-  const yaws: number[] = [], rws: number[] = [], nums: number[] = [], blks: number[] = [], bases: number[] = [], shades: number[] = [], rowOf: number[] = []
+  const yaws: number[] = [], rws: number[] = [], nums: number[] = [], blks: number[] = [], bases: number[] = [], shades: number[] = [], rowOf: number[] = [], uvs: number[] = []
   const rowStart = new Int32Array(rows.length + 1)
   const nBlk = def.blocks[1] - def.blocks[0]
   const M = 14
@@ -387,6 +389,9 @@ function buildSector(def: SectorDef): SeatSet {
         const idxHash = hash32(px.length * 31 + SECTOR_INDEX[def.id] * 7919)
         bases.push(baseColor(def.id, r.tier, r.k, 0, j - def.blocks[0], nBlk, (i + 0.5) / n, idxHash))
         shades.push(shadeAt(gm.d))
+        // índice do trecho "degrau" desta fila em profile()
+        const segIdx = r.tier === 'lower' ? 2 + 2 * r.k : r.tier === 'deck' ? 2 + 2 * N_LOWER + 2 * r.k : 3 + 2 * N_LOWER + 2 * N_DECK + 2 * r.k
+        uvs.push((((phi - U0) / TAU) % 1 + 1) % 1, (segIdx + 0.5) / PROFILE_SEGS)
         rowOf.push(ri)
       }
     }
@@ -407,7 +412,7 @@ function buildSector(def: SectorDef): SeatSet {
   return {
     id: def.id, count, pos,
     yaw: Float32Array.from(yaws), row: Uint8Array.from(rws), num: Uint16Array.from(nums),
-    blk: Uint8Array.from(blks), base: Uint8Array.from(bases), shade: Float32Array.from(shades),
+    blk: Uint8Array.from(blks), base: Uint8Array.from(bases), shade: Float32Array.from(shades), uv: Float32Array.from(uvs),
     rowStart, rowDescCount: rows.length, rowOfIdx: Uint8Array.from(rowOf), rows: rowsMax,
     centroid: [cx, cy, cz], extent: ext * 2,
   }

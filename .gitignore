@@ -2,3 +2,4 @@ node_modules/
 dist/
 video/
 *.log
+blender/data.json
