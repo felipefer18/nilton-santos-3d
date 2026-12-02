@@ -90,6 +90,15 @@ export function buildTerrace(blocks: number[], tags: Tag[], aisle = false): THRE
 export function roofY(t: number) {
   return ROOF_RIM_Y + (ROOF_OUT_Y - ROOF_RIM_Y) * t + 1.3 * Math.sin(Math.PI * t)
 }
+// versão de longe: só um plano de assento e um de encosto (4 triângulos)
+export function buildSeatLowGeometry(): THREE.BufferGeometry {
+  const seat = new THREE.PlaneGeometry(0.4, 0.42); seat.rotateX(-Math.PI / 2); seat.translate(0, 0.45, 0.02)
+  const back = new THREE.PlaneGeometry(0.4, 0.44); back.rotateX(-0.18); back.translate(0, 0.66, -0.19)
+  const merged = mergeGeos([seat, back])
+  seat.dispose(); back.dispose()
+  return merged
+}
+
 // cadeira: assento + encosto (dois blocos) apontando para +z local
 export function buildSeatGeometry(simple: boolean): THREE.BufferGeometry {
   const parts: THREE.BufferGeometry[] = []

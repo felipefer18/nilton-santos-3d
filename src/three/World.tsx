@@ -13,12 +13,12 @@ export function Field() {
   const tex = useMemo(() => makeInfieldTexture(quality), [quality])
   const led = useMemo(() => { const t = makeLedTexture(); t.repeat.set(8, 1); return t }, [])
   const led2 = useMemo(() => { const t = makeLedTexture(); t.repeat.set(5, 1); return t }, [])
-  const goalMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.4 }), [])
+  const goalMat = useMemo(() => new THREE.MeshLambertMaterial({ color: '#ffffff' }), [])
   return (
     <group>
       <mesh rotation-x={-Math.PI / 2} position-y={0.03} raycast={noRay}>
         <planeGeometry args={[190, 126]} />
-        <meshStandardMaterial map={tex} roughness={0.95} />
+        <meshLambertMaterial map={tex} />
       </mesh>
       {/* sombra da estrutura sobre o gramado e a pista */}
       <mesh rotation-x={-Math.PI / 2} position-y={0.06} raycast={noRay}>
@@ -127,25 +127,23 @@ export function Atmosphere() {
   const night = useStore((s) => s.night)
   const scene = useThree((s) => s.scene)
   useEffect(() => {
-    scene.fog = new THREE.FogExp2(night ? '#070a16' : '#c3d2e2', night ? 0.00055 : 0.0005)
-    scene.background = night ? new THREE.Color('#04060d') : null
+    // o objeto de névoa é reaproveitado: só mudam os valores
+    const fog = (scene.fog as THREE.FogExp2 | null) ?? (scene.fog = new THREE.FogExp2('#c3d2e2', 0.0005))
+    ;(fog as THREE.FogExp2).color.set(night ? '#070a16' : '#c3d2e2')
+    ;(fog as THREE.FogExp2).density = night ? 0.00055 : 0.0005
+    scene.background = new THREE.Color(night ? '#04060d' : '#c3d2e2')
   }, [night, scene])
   return (
     <>
-      {night ? (
-        <>
-          <hemisphereLight args={['#5b6ca6', '#151722', 0.95]} />
-          <directionalLight position={[40, 300, 60]} intensity={2.1} color="#e6eeff" />
-          <directionalLight position={[-120, 120, -80]} intensity={0.5} color="#7f93d6" />
-          <Stars radius={2600} depth={60} count={2600} factor={9} fade />
-        </>
-      ) : (
-        <>
-          <hemisphereLight args={['#dce9ff', '#827c70', 1.5]} />
-          <directionalLight position={[160, 260, -100]} intensity={2.7} color="#fff0d6" />
-          <Sky distance={4200} sunPosition={[160, 120, -100]} turbidity={4.5} rayleigh={1.5} mieCoefficient={0.004} mieDirectionalG={0.86} />
-        </>
-      )}
+      <hemisphereLight args={night ? ['#7f90c8', '#232738', 1.45] : ['#dce9ff', '#827c70', 1.5]} />
+      <directionalLight position={night ? [40, 300, 60] : [160, 260, -100]} intensity={night ? 2.9 : 2.7} color={night ? '#e6eeff' : '#fff0d6'} />
+      <directionalLight position={[-120, 120, -80]} intensity={night ? 0.9 : 0} color="#7f93d6" />
+      <group visible={night}>
+        <Stars radius={2600} depth={60} count={1500} factor={9} fade />
+      </group>
+      <group visible={!night}>
+        <Sky distance={4200} sunPosition={[160, 120, -100]} turbidity={4.5} rayleigh={1.5} mieCoefficient={0.004} mieDirectionalG={0.86} />
+      </group>
     </>
   )
 }

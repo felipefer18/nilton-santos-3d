@@ -37,3 +37,5 @@ Voltar para a primeira versão: `git switch main`. Voltar para a nova: `git swit
 (usa o Blender 5.3 portátil em `%LOCALAPPDATA%\Programs\Blender-portatil`, ou a variável `BLENDER`).
 Se mudar a geometria em `src/lib/stadium.ts`, rode esse comando de novo (e confira as constantes
 repetidas no início de `build.py`).
+- tag `v3-etapa2`: etapa 2, antes das otimizações. Branch `fluidez`: otimizações de desempenho
+  (cadeiras com nível de detalhe, sem pós-processamento, resolução adaptativa, transições rápidas).

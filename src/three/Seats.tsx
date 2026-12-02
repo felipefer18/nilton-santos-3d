@@ -3,7 +3,7 @@ import * as THREE from 'three'
 import { useStore } from '../lib/store'
 import { SECTORS, SECTOR_BY_ID, getSeats, type SectorId } from '../lib/stadium'
 import { MATCH_BY_ID, isSectorOpen, seatKey, soldMask } from '../lib/commerce'
-import { buildSeatGeometry } from './geometry'
+import { buildSeatGeometry, buildSeatLowGeometry } from './geometry'
 import { nearestFree } from './pick'
 import { seatLight } from './lightmap'
 
@@ -20,20 +20,21 @@ const instRay = THREE.InstancedMesh.prototype.raycast
 export function Seats() {
   const quality = useStore((s) => s.quality)
   const geo = useMemo(() => buildSeatGeometry(quality === 'low'), [quality])
+  const far = useMemo(buildSeatLowGeometry, [])
   return (
     <group>
       {SECTORS.map((d) => (
-        <SectorSeats key={d.id} id={d.id} geo={geo} />
+        <SectorSeats key={d.id} id={d.id} geo={geo} far={far} />
       ))}
     </group>
   )
 }
 
-function SectorSeats({ id, geo }: { id: SectorId; geo: THREE.BufferGeometry }) {
+function SectorSeats({ id, geo, far }: { id: SectorId; geo: THREE.BufferGeometry; far: THREE.BufferGeometry }) {
   const set = getSeats()[id]
   const def = SECTOR_BY_ID[id]
   const ref = useRef<THREE.InstancedMesh>(null)
-  const material = useMemo(() => new THREE.MeshLambertMaterial({ color: '#ffffff' }), [])
+  const material = useMemo(() => new THREE.MeshLambertMaterial({ color: '#ffffff', side: THREE.DoubleSide }), [])
   const mode = useStore((s) => s.mode)
   const sectorId = useStore((s) => s.sectorId)
   const matchId = useStore((s) => s.matchId)
@@ -49,6 +50,11 @@ function SectorSeats({ id, geo }: { id: SectorId; geo: THREE.BufferGeometry }) {
   useEffect(() => { seatLight(set.uv).then(setLight).catch(() => {}) }, [set])
 
   const pick = mode === 'sector' && sectorId === id
+  // cadeira detalhada só no setor onde a câmera está sentada
+  const near = mode === 'seat' && sectorId === id
+  useLayoutEffect(() => {
+    if (ref.current) ref.current.geometry = near ? geo : far
+  }, [near, geo, far])
   const open = isSectorOpen(MATCH_BY_ID[matchId], id, overrides)
 
   useLayoutEffect(() => {
@@ -97,8 +103,7 @@ function SectorSeats({ id, geo }: { id: SectorId; geo: THREE.BufferGeometry }) {
   return (
     <instancedMesh
       ref={ref}
-      args={[geo, material, set.count]}
-      frustumCulled={false}
+      args={[far, material, set.count]}
       raycast={pick ? instRay : noRay}
       onPointerMove={pick ? (e) => {
         e.stopPropagation()

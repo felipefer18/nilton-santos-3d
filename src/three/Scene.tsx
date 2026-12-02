@@ -1,9 +1,6 @@
-import { Suspense, useState } from 'react'
+import { Suspense } from 'react'
 import { Canvas } from '@react-three/fiber'
-import { Html, PerformanceMonitor } from '@react-three/drei'
-import { EffectComposer, Bloom, Vignette, ToneMapping } from '@react-three/postprocessing'
-import { ToneMappingMode } from 'postprocessing'
-import * as THREE from 'three'
+import { Html } from '@react-three/drei'
 import { useStore } from '../lib/store'
 import { SECTORS, getSeats } from '../lib/stadium'
 import { MATCH_BY_ID, isSectorOpen } from '../lib/commerce'
@@ -54,19 +51,14 @@ function Labels() {
 }
 
 export default function Scene({ onReady }: { onReady: () => void }) {
-  const quality = useStore((s) => s.quality)
-  const night = useStore((s) => s.night)
-  const [dprMax, setDprMax] = useState(quality === 'high' ? 2 : 1.5)
-  const high = quality === 'high'
   return (
     <Canvas
-      dpr={[1, dprMax]}
+      dpr={1}
       camera={{ fov: 42, near: 2.5, far: 6000, position: [620, 380, 520] }}
-      gl={{ antialias: !high, powerPreference: 'high-performance', toneMapping: high ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping }}
-      onCreated={() => onReady()}
+      gl={{ antialias: true, powerPreference: 'high-performance' }}
+      onCreated={(st) => { if (import.meta.env.DEV) (window as unknown as { __r3f: unknown }).__r3f = st; onReady() }}
       style={{ touchAction: 'none' }}
     >
-      <PerformanceMonitor onDecline={() => setDprMax((v) => Math.max(1, v - 0.5))} />
       <Atmosphere />
       <Surroundings />
       <Field />
@@ -78,13 +70,6 @@ export default function Scene({ onReady }: { onReady: () => void }) {
       <Details />
       <Labels />
       <CameraRig />
-      {high && (
-        <EffectComposer multisampling={4} enableNormalPass={false}>
-          <Bloom intensity={night ? 1.1 : 0.22} luminanceThreshold={night ? 0.8 : 0.95} luminanceSmoothing={0.2} mipmapBlur />
-          <Vignette eskil={false} offset={0.25} darkness={night ? 0.8 : 0.5} />
-          <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
-        </EffectComposer>
-      )}
     </Canvas>
   )
 }

@@ -203,3 +203,13 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 @media (max-width:899px){ .intro-tag{font-size:15px;letter-spacing:.2em;width:78vw;bottom:14vh} }
 @media (max-width:899px){ .pill{padding:5px 9px;font-size:11.5px}.pill .full{display:none}.pill .code{display:inline;font-weight:700} }
 @media (max-width:899px){ .seat-tag{display:none} }
+
+/* escurecimento das bordas (antes era um efeito 3D) */
+.vignette{position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.42) 100%)}
+/* interface com resposta imediata */
+.panel,.panel.overview,.panel.sector,.panel.seat,.sheet{animation-duration:.22s}
+.splash{transition:opacity .35s ease,visibility 0s linear .35s}
+.srow,.pill,.back,.btn,.ico{transition-duration:.08s}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:active:not(:disabled){transform:scale(.97)}
+.pill:active{transform:scale(1.02)!important}

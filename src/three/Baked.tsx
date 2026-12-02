@@ -20,11 +20,11 @@ const FADE: Record<string, Fade> = {
 function target(kind: Fade, mode: string, full: boolean) {
   const sector = mode === 'sector'
   switch (kind) {
-    case 'membrane': return full ? 1 : 0.08
-    case 'steel': return full ? 1 : sector ? 0.04 : 0.1
+    case 'membrane': return full ? 1 : 0
+    case 'steel': return full ? 1 : sector ? 0 : 0.09
     case 'facade': return full ? 1 : 0
     case 'arches': return sector ? 0.12 : 1
-    case 'cables': return sector ? 0.03 : full ? 1 : 0.12
+    case 'cables': return sector ? 0 : full ? 1 : 0.12
     default: return 1
   }
 }
@@ -32,13 +32,14 @@ function target(kind: Fade, mode: string, full: boolean) {
 export function Baked() {
   const { scene } = useGLTF(URL, DRACO)
   const parts = useMemo(() => {
-    const list: { mat: THREE.MeshStandardMaterial; kind: Fade }[] = []
+    const list: { mat: THREE.MeshLambertMaterial; kind: Fade }[] = []
     scene.traverse((o) => {
       const m = o as THREE.Mesh
       if (!m.isMesh) return
       const name = m.name.replace(/_\d+$/, '')
-      const mat = (m.material as THREE.MeshStandardMaterial).clone()
-      mat.side = THREE.DoubleSide
+      // Lambert custa bem menos que o material padrão do glTF e o visual é quase igual
+      const src = m.material as THREE.MeshStandardMaterial
+      const mat = new THREE.MeshLambertMaterial({ color: src.color, vertexColors: src.vertexColors, side: THREE.DoubleSide })
       if (name === 'roof_membrane') {
         // por baixo a lona é bem mais escura que por cima (como nas fotos)
         mat.onBeforeCompile = (shader) => {
@@ -103,13 +104,38 @@ function Lamps() {
     lm.raycast = () => {}
     return lm
   }, [])
+  // brilho dos refletores à noite (substitui o efeito de bloom, que pesava muito)
+  const glow = useMemo(() => {
+    const c = document.createElement('canvas')
+    c.width = c.height = 64
+    const ctx = c.getContext('2d')!
+    const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32)
+    g.addColorStop(0, 'rgba(255,255,255,0.95)'); g.addColorStop(0.25, 'rgba(210,228,255,0.35)'); g.addColorStop(1, 'rgba(180,205,255,0)')
+    ctx.fillStyle = g; ctx.fillRect(0, 0, 64, 64)
+    const pts: number[] = []
+    for (let i = 0; i < 65; i++) {
+      const [x, z] = ringPt((i / 65) * Math.PI * 2, ROOF_RIM_D - 1.8)
+      pts.push(x, ROOF_RIM_Y + 1.3, z)
+    }
+    const geo = new THREE.BufferGeometry()
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3))
+    const p = new THREE.Points(geo, new THREE.PointsMaterial({ map: new THREE.CanvasTexture(c), size: 11, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }))
+    p.raycast = () => {}
+    return p
+  }, [])
   useEffect(() => {
     const m = mesh.material as THREE.MeshBasicMaterial
-    m.color.set(night ? '#ffffff' : '#9a9da3').multiplyScalar(night ? 5 : 1)
-  }, [night, mesh])
+    m.color.set(night ? '#ffffff' : '#9a9da3')
+    glow.visible = night
+  }, [night, mesh, glow])
   useFrame(() => {
     const st = useStore.getState()
     mesh.visible = st.mode === 'seat' || !st.introDone || st.roofVisible || st.mode === 'overview'
   })
-  return <primitive object={mesh} />
+  return (
+    <>
+      <primitive object={mesh} />
+      <primitive object={glow} />
+    </>
+  )
 }

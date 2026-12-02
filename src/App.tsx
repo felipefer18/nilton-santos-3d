@@ -9,9 +9,10 @@ export default function App() {
     <div className="app">
       <div className="stage">
         <Suspense fallback={null}>
-          <Scene onReady={() => setTimeout(() => setReady(true), 500)} />
+          <Scene onReady={() => setTimeout(() => setReady(true), 120)} />
         </Suspense>
       </div>
+      <div className="vignette" />
       <UI />
       <div className={`splash${ready ? ' off' : ''}`}>
         <img src="/escudo.png" alt="" />
