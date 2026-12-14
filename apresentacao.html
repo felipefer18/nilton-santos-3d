@@ -15,7 +15,7 @@ html,body{height:100%;background:var(--bg);color:var(--txt);font-family:var(--tx
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #bg{position:fixed;inset:0;background:radial-gradient(900px 520px at 78% 38%,rgba(242,193,78,.13),transparent 70%),radial-gradient(700px 500px at 5% 100%,rgba(90,110,170,.14),transparent 70%);pointer-events:none}
 .bar{position:fixed;top:0;left:0;right:0;height:64px;display:flex;align-items:center;gap:14px;padding:0 28px;z-index:5}
-.bar img{width:28px;height:32px;filter:invert(1)}
+.bar img{width:28px;height:32px;filter:drop-shadow(0 0 1px rgba(255,255,255,.75))}
 .bar b{font:700 19px var(--hd);letter-spacing:.14em}
 .bar small{color:var(--mut);font-size:12px;letter-spacing:.06em;margin-left:2px}
 .bar .sp{flex:1}
@@ -104,7 +104,7 @@ input[type=range]{width:100%;accent-color:#f2c14e;height:4px}
 .banner button{padding:8px 16px;border-radius:99px;background:var(--gold);color:#16120a;font-weight:700;font-size:13px}
 .loader{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;transition:opacity .7s .1s,visibility 0s 1s}
 .loader.off{opacity:0;visibility:hidden}
-.loader img{width:70px;filter:invert(1)}.loader b{font:700 26px var(--hd);letter-spacing:.2em}.loader span{color:var(--mut);font-size:13px}
+.loader img{width:70px;filter:drop-shadow(0 0 1px rgba(255,255,255,.75))}.loader b{font:700 26px var(--hd);letter-spacing:.2em}.loader span{color:var(--mut);font-size:13px}
 
 @media (max-width:980px){
   .main{grid-template-columns:1fr;overflow:auto;inset:64px 0 100px 0;gap:16px;padding:0 16px}

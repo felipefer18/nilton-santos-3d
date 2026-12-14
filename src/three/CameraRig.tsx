@@ -149,7 +149,9 @@ export function CameraRig() {
     r.slow = dtRaw > 1 / 34 && dtRaw < 0.2 && st.introDone ? r.slow + 1 : Math.max(0, r.slow - 2)
     if (r.slow > 90) { r.scale = Math.max(0.7, r.scale - 0.12); r.slow = 0 }
     const cap = Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt(1_900_000 / (state.size.width * state.size.height)))
-    const dpr = Math.max(0.6, Math.round(cap * r.scale * (now < r.movingUntil ? 0.72 : 1) * 20) / 20)
+    // em gravação (?rec) a resolução fica fixa
+    const rec = location.search.includes('rec')
+    const dpr = rec ? 1 : Math.max(0.6, Math.round(cap * r.scale * (now < r.movingUntil ? 0.72 : 1) * 20) / 20)
     if (dpr !== r.dpr) { r.dpr = dpr; setDpr(dpr) }
     camera.position.copy(c.pos)
     camera.lookAt(c.look)

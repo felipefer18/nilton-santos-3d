@@ -14,7 +14,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 /* splash */
 .splash{position:fixed;inset:0;z-index:50;background:#08080a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;transition:opacity .9s ease .1s,visibility 0s linear 1s}
 .splash.off{opacity:0;visibility:hidden}
-.splash img{width:74px;filter:invert(1)}
+.splash img{width:74px;filter:drop-shadow(0 0 1px rgba(255,255,255,.75))}
 .splash b{font:700 28px var(--hd);letter-spacing:.16em}
 .splash span{color:var(--mut);font-size:13px}
 .splash .bar{width:160px;height:2px;background:#222;overflow:hidden;border-radius:2px;margin-top:6px}
@@ -25,7 +25,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .top{position:fixed;top:0;left:0;right:0;padding:calc(12px + env(safe-area-inset-top)) 16px 0;display:flex;align-items:center;gap:12px;pointer-events:none!important;z-index:6}
 .top>*{pointer-events:auto}
 .brand{display:flex;align-items:center;gap:10px;padding:6px 14px 6px 8px;border-radius:14px;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(14px)}
-.crest{width:30px;height:34px;object-fit:contain;filter:invert(1)}
+.crest{width:30px;height:34px;object-fit:contain;filter:drop-shadow(0 0 1px rgba(255,255,255,.75))}
 .crest.sm{width:22px;height:25px;filter:none;opacity:.9}
 .brand span{display:flex;flex-direction:column;text-align:left;line-height:1.05}
 .brand b{font:700 19px var(--hd);letter-spacing:.1em}
@@ -217,7 +217,7 @@ button:active:not(:disabled){transform:scale(.97)}
 /* boas-vindas (pacote de teste) */
 .welcome{position:fixed;inset:0;z-index:45;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(5,5,7,.72)}
 .welcome-box{width:min(480px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#121216;border:1px solid var(--line);border-radius:22px;padding:24px;display:flex;flex-direction:column;gap:12px}
-.welcome-box img{width:52px;align-self:center;filter:invert(1)}
+.welcome-box img{width:52px;align-self:center;filter:drop-shadow(0 0 1px rgba(255,255,255,.75))}
 .welcome-box h2{font:700 30px var(--hd);letter-spacing:.05em;text-transform:uppercase;text-align:center}
 .welcome-box p{text-align:center;color:#d4d4da;font-size:14px}
 .welcome-box ol{padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:13.5px;line-height:1.45;color:#dcdce2}
