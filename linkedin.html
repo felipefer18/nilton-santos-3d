@@ -6,22 +6,20 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
 <style>
 *{box-sizing:border-box;margin:0}
-body{width:1080px;height:1350px;overflow:hidden;background:#08080a;color:#f4f4f5;font-family:'Inter',system-ui,sans-serif}
-#bg{position:absolute;inset:0;background:radial-gradient(900px 600px at 80% 0%,rgba(242,193,78,.18),transparent 65%),radial-gradient(800px 600px at 0% 100%,rgba(70,100,180,.18),transparent 65%)}
-header{position:absolute;left:44px;right:44px;top:34px;height:262px;display:flex;flex-direction:column;justify-content:center;gap:12px}
-.k{font:700 27px 'Barlow Condensed',Impact,sans-serif;letter-spacing:.32em;text-transform:uppercase;color:#f2c14e}
-h1{font:800 82px/.95 'Barlow Condensed',Impact,sans-serif;text-transform:uppercase;letter-spacing:.005em}
+body{width:1920px;height:1080px;overflow:hidden;background:#08080a;color:#f4f4f5;font-family:'Inter',system-ui,sans-serif}
+/* a plataforma ocupa o quadro inteiro: 1536x864 ampliado 1,25x */
+.frame{position:absolute;inset:0;overflow:hidden}
+.frame iframe{width:1536px;height:864px;border:0;transform:scale(1.25);transform-origin:0 0;pointer-events:none}
+/* legenda no topo, entre os botões da plataforma */
+header{position:absolute;top:18px;left:1190px;transform:translateX(-50%);z-index:3;min-width:640px;max-width:880px;padding:16px 38px 20px;border-radius:24px;background:rgba(8,8,11,.9);border:1px solid rgba(242,193,78,.55);box-shadow:0 18px 60px rgba(0,0,0,.55);text-align:center}
+.k{font:700 22px 'Barlow Condensed',Impact,sans-serif;letter-spacing:.34em;text-transform:uppercase;color:#f2c14e;margin-bottom:4px}
+h1{font:800 56px/1 'Barlow Condensed',Impact,sans-serif;text-transform:uppercase;white-space:nowrap}
 h1 em{font-style:normal;color:#f2c14e}
-header>*{animation:in .55s cubic-bezier(.2,.7,.2,1) both}
-header h1{animation-delay:.08s}
-@keyframes in{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
-.frame{position:absolute;left:20px;top:312px;width:1040px;height:900px;border-radius:26px;overflow:hidden;border:1px solid rgba(255,255,255,.14);box-shadow:0 30px 90px rgba(0,0,0,.6)}
-.frame iframe{width:1300px;height:1125px;border:0;transform:scale(.8);transform-origin:0 0;pointer-events:none}
-footer{position:absolute;left:44px;right:44px;bottom:30px;display:flex;flex-direction:column;gap:16px}
-.bar{height:6px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden}
+header.go>*{animation:in .5s cubic-bezier(.2,.7,.2,1) both}
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.tag{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:3;padding:6px 16px;border-radius:99px;background:rgba(8,8,11,.8);font-size:17px;color:#c4c4cc;white-space:nowrap}
+.bar{position:absolute;left:0;right:0;bottom:0;height:7px;z-index:4;background:rgba(255,255,255,.15)}
 .bar i{display:block;height:100%;width:0;background:#f2c14e}
-.f{display:flex;justify-content:space-between;font-size:22px;color:#a3a3ad}
-.f b{color:#f4f4f5;font-weight:600}
 .end{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:30px;text-align:center;padding:80px;background:rgba(7,7,9,.93);opacity:0;transition:opacity .7s}
 .end.on{opacity:1}
 .end img{width:170px;filter:drop-shadow(0 0 2px rgba(255,255,255,.8))}
@@ -33,10 +31,10 @@ footer{position:absolute;left:44px;right:44px;bottom:30px;display:flex;flex-dire
 </style>
 </head>
 <body>
-<div id="bg"></div>
-<header id="head"></header>
 <div class="frame"><iframe id="app" src="/?embed=1&rec=1"></iframe></div>
-<footer><div class="bar"><i id="prog"></i></div><div class="f"><b>Nilton Santos 3D</b><span>Protótipo conceitual · dados fictícios</span></div></footer>
+<header id="head"><div class="k">Ingressos em 3D</div><h1>Veja a <em>cadeira</em> antes de comprar</h1></header>
+<div class="tag">Protótipo conceitual · dados fictícios</div>
+<div class="bar"><i id="prog"></i></div>
 <div class="end" id="end">
   <img src="/escudo.png" alt="" />
   <h2>Escolha o lugar<br><em>vendo a vista</em></h2>
@@ -54,13 +52,12 @@ const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
 const seat = { id: 'oeste-inf', row: 0.62 }
 
 const titles = [
-  [0, 'Ingressos em 3D', 'E se você visse a <em>cadeira</em> antes de comprar?'],
-  [6200, 'Direto no navegador', 'O estádio inteiro<br>em <em>3D</em>'],
-  [12400, 'Passo 1', 'Escolha o<br><em>setor</em>'],
-  [19600, 'Passo 2', 'Escolha a<br><em>cadeira</em>'],
-  [25800, 'O diferencial', 'Veja a <em>vista</em><br>do seu lugar'],
-  [37000, 'Clima de jogo', 'De dia<br>ou de <em>noite</em>'],
-  [43500, 'Passo 3', 'Compre em<br><em>poucos cliques</em>'],
+  [6200, 'Direto no navegador', 'O estádio inteiro em <em>3D</em>'],
+  [12400, 'Passo 1', 'Escolha o <em>setor</em>'],
+  [19600, 'Passo 2', 'Escolha a <em>cadeira</em>'],
+  [25800, 'O diferencial', 'Veja a <em>vista</em> do seu lugar'],
+  [37000, 'Clima de jogo', 'De dia ou de <em>noite</em>'],
+  [43500, 'Passo 3', 'Compre em <em>poucos cliques</em>'],
 ]
 const actions = [
   [0, 'reset'], [0, 'match', { id: 'cui' }], [0, 'night', { v: false }], [0, 'roof', { v: true }], [0, 'overview'],
@@ -87,7 +84,7 @@ function frame(now) {
   while (ai < actions.length && T >= actions[ai][0]) { const a = actions[ai++]; send(a[1], a[2]) }
   while (ti < titles.length && T >= titles[ti][0]) {
     const [, k, h] = titles[ti++]
-    $('#head').innerHTML = `<div class="k">${k}</div><h1>${h}</h1>`
+    const el = $('#head'); el.classList.add('go'); el.innerHTML = `<div class="k">${k}</div><h1>${h}</h1>`
   }
   if (now - lastTw > 30) {
     lastTw = now
@@ -105,7 +102,14 @@ function begin() {
   last = performance.now()
   requestAnimationFrame(frame)
 }
-addEventListener('message', (e) => { if (e.data && e.data.__bot === 1 && e.data.ready) setTimeout(begin, 500) })
+function prepare() {
+  const doc = $('#app').contentDocument
+  const css = doc.createElement('style')
+  css.textContent = '.seat-tag,.hint,.roof-btn{display:none!important}'
+  doc.head.appendChild(css)
+  send('match', { id: 'cui' }); send('roof', { v: true })
+}
+addEventListener('message', (e) => { if (e.data && e.data.__bot === 1 && e.data.ready) { prepare(); setTimeout(begin, 1800) } })
 setTimeout(begin, 20000)
 </script>
 </body>
